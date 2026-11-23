@@ -16,9 +16,11 @@ def get_hostname() -> str:
     """
     [STEP 1] 내 컴퓨터 이름을 return 합니다.
     힌트: socket.gethostname()
+    raise NotImplementedError("STEP 1")
     """
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 1")
+    return socket.gethostname()
+
 
 
 def get_local_ip() -> str:
@@ -34,12 +36,17 @@ def get_local_ip() -> str:
         s.connect(("8.8.8.8", 80))
         ip = s.getsockname()[0]
         s.close()
+        raise NotImplementedError("STEP 2")
 
     인터넷이 없으면 OSError 가 나므로 그때는 "127.0.0.1" 을 return 하세요.
     """
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 2")
-
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
 
 def is_private_ip(ip: str) -> bool:
     """
@@ -48,10 +55,11 @@ def is_private_ip(ip: str) -> bool:
         172.16.0.0  ~ 172.31.255.255
         192.168.0.0 ~ 192.168.255.255
     힌트: a, b, *_ = map(int, ip.split("."))
+    raise NotImplementedError("STEP 3")
     """
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 3")
-
+    a, b, *_ = map(int, ip.split("."))
+    return a == 10 or (a == 172 and 16 <=b <= 31) or (a == 192 and b == 168)
 
 def main() -> None:
     try:

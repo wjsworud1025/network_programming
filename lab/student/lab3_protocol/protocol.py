@@ -29,7 +29,8 @@ def send_line(sock: socket.socket, text: str) -> None:
     주의: text 안에 이미 줄바꿈이 있으면 메시지가 쪼개지므로 공백으로 바꿔 줍니다.
     """
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 1: (text + '\\n').encode() 를 sendall")
+    clean = text.replace("\n", " ")
+    sock.sendall((clean + "\n").encode(ENCODING))
 
 
 class LineReader:
@@ -56,7 +57,14 @@ class LineReader:
           return line.decode(ENCODING).rstrip("\\r")
         """
         # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-        raise NotImplementedError("STEP 2: 버퍼에 \\n 이 생길 때까지 recv 후 한 줄 잘라 return")
+        while b"\n" not in self.buffer:
+            data = self.sock.recv(self.bufsize)
+            if not data:
+                return None
+            self.buffer += data
+
+        line, self.buffer = self.buffer.split(b"\n", 1)
+        return line.decode(ENCODING, errors="replace").rstrip("\r")
 
 
 # ------------------------------------------------------------------
@@ -69,7 +77,8 @@ def send_msg(sock: socket.socket, text: str) -> None:
         sock.sendall(HEADER.pack(len(body)) + body)
     """
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 3: 길이 헤더 + 본문 전송")
+    body = text.encode(ENCODING)
+    sock.sendall(HEADER.pack(len(body)) + body)
 
 
 def recv_exact(sock: socket.socket, n: int) -> bytes | None:
@@ -83,7 +92,13 @@ def recv_exact(sock: socket.socket, n: int) -> bytes | None:
         return buf
     """
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 4: n 바이트를 채울 때까지 recv 반복")
+    buf = b""
+    while len(buf) < n:
+        chunk = sock.recv(n - len(buf))
+        if not chunk:
+            return None
+        buf += chunk
+    return buf
 
 
 def recv_msg(sock: socket.socket) -> str | None:
@@ -94,4 +109,13 @@ def recv_msg(sock: socket.socket) -> str | None:
         body = recv_exact(sock, length)
     """
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 5: 헤더 → 길이 → 본문")
+    header = recv_exact(sock, HEADER.size)
+    if header is None:
+        return None
+
+    (length,) = HEADER.unpack(header)
+    body = recv_exact(sock, length)
+    if body is None:
+        return None
+
+    return body.decode(ENCODING, errors="replace")
