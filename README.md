@@ -10,6 +10,7 @@
 
 - 📽️ **슬라이드**: `slides/all_lessons.html` (1~6교시 탭 통합본) · [교안보기](https://claude.ai/artifact/D3QVk1K3sjHkgWhCs9Wu4K)
 - 🧪 **실습**: `labs/student/` 실습 템플릿 
+- 📘 **복습 자료**: [LAB 1~5 상세 복습](lab/student/LAB1-5_복습.md) · [프로그래밍기능사 시험 연결 학습](lab/student/exam/시험연결_학습.md)
 - 📦 외부 패키지 설치 없음 (표준 라이브러리 `socket`, `threading`, `struct`, `subprocess` 만 사용)
 
 ---
