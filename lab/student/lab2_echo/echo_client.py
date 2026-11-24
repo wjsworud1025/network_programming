@@ -34,8 +34,8 @@ class EchoClient:
           self.sock.connect((self.host, self.port))
         연결 후 self.sock.getsockname() 으로 '내 임시 포트'를 출력해 보세요.
         """
-        # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-        raise NotImplementedError("STEP 1: socket 생성 후 connect")
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.connect((self.host, self.port))
         my_ip, my_port = self.sock.getsockname()
         print(f"[연결] {my_ip}:{my_port}  →  {self.host}:{self.port}  (3-way Handshake 완료)")
 
@@ -46,13 +46,15 @@ class EchoClient:
           - 받기:    data = self.sock.recv(BUFFER_SIZE)
           - return  data.decode("utf-8")
         """
-        # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-        raise NotImplementedError("STEP 2: encode → sendall → recv → decode")
+        self.sock.sendall(message.encode("utf-8"))
+        data = self.sock.recv(BUFFER_SIZE)
+        return data.decode("utf-8", errors="replace")
 
     def close(self) -> None:
         """[STEP 3] 소켓을 닫습니다. (이때 4-way 종료가 시작됩니다)"""
-        # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-        pass  # TODO: self.sock 이 있으면 close()
+        if self.sock:
+            self.sock.close()
+            self.sock = None
         print("[종료] 연결을 닫았습니다")
 
 
