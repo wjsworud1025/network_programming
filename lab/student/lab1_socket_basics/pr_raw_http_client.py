@@ -44,3 +44,52 @@ def show_socket_info(sock:socket.socket) -> None:
     remote_ip, remote_port = sock.getpeername()
     print(f"Local: {local_ip}:{local_port}")
     print(f"Foreign: {remote_ip}:{remote_port}")
+
+def fetch(host:str, path:str="/", port:int = HTTP_PORT) -> str:
+    ip = resolve(host)
+    print(f"[1] DNS 조회 : {host}->{ip}")
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(5)
+        sock.connect((ip, port))
+        print(f"[2] TCP 연결 성공! : 3-way Handshake 방식")
+        show_socket_info(sock)
+
+        reqeust = build_http_reqeust(host, path)
+        sock.sendall(reqeust)
+
+        chunks = []
+        while True:
+            data = sock.recv(BUFFER_SIZE)
+            if not data:
+                break
+            chunks.append(data)
+        total = sum(len(c) for c in chunks)
+        print(f"[4] 응답 수신   : {len(chunks)}개 조각, 총 {total} bytes")
+    print(f"[5] 연결 종료    : with 블록을 벗어나면 close()")
+    return b"".join(chunks).decode("utf-8",errors="replace")
+
+def main() -> None:
+    host = sys.argv[1] if len(sys.argv) > 1 else "example.com"
+    print(f"==={host}:{HTTP_PORT}에 직접 HTTP 요청 보내기===")
+    try:
+        response = fetch(host)
+    except NotImplementedError as e:
+        print(f"[미완성] {e}")
+        return
+    except socket.gaierror:
+        print(f"[오류]DNS 조회 실패: 도메인 이름이나 인터넷 연결을 확인하세요.")
+        return
+    except (socket.timeout, ConnectionError, OSError) as e:
+        print(f"[오류] 연결 실패: {e}")
+        return
+
+    header, _, body = response.partition("\r\n\r\n")
+    print("\n--- 응답 헤더 ---")
+    print(header)
+    print(f"\n--- 본문 앞부분 (전체 {len(body)}자) ---")
+    print(body[:300])
+
+
+if __name__ == "__main__":
+    main()
